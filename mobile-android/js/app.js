@@ -1,5 +1,6 @@
 /**
- * MedidaMestre — Controlador principal da interface, Quiz, Histórico, Favoritos e PWA
+ * MedidaMestre v2.1.0 — Controlador principal da interface (PC & Mobile)
+ * Zero emojis: utiliza ícones SVG minimalistas via window.AppIcons.
  */
 
 (function () {
@@ -24,13 +25,15 @@
     deferredInstallPrompt: null
   };
 
-  // DOM References
   const dom = {
+    sidebar: document.getElementById('sidebar'),
+    toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+    headerViewTitle: document.getElementById('headerViewTitle'),
     navTabs: document.querySelectorAll('.nav-tab'),
     tabPanels: document.querySelectorAll('.tab-panel'),
     savedCountBadge: document.getElementById('savedCountBadge'),
     themeToggleBtn: document.getElementById('themeToggleBtn'),
-    themeIcon: document.getElementById('themeIcon'),
+    themeChoices: document.querySelectorAll('[data-theme-choice]'),
     installAppBtn: document.getElementById('installAppBtn'),
     installModal: document.getElementById('installModal'),
     closeInstallModal: document.getElementById('closeInstallModal'),
@@ -63,7 +66,6 @@
     mentalTipBox: document.getElementById('mentalTipBox'),
     mentalTipText: document.getElementById('mentalTipText'),
 
-    // Quiz
     quizCategoryFilter: document.getElementById('quizCategoryFilter'),
     quizDifficultyFilter: document.getElementById('quizDifficultyFilter'),
     resetQuizStatsBtn: document.getElementById('resetQuizStatsBtn'),
@@ -88,7 +90,6 @@
     quizSolutionSteps: document.getElementById('quizSolutionSteps'),
     quizSolutionTip: document.getElementById('quizSolutionTip'),
 
-    // Saved
     favoritesList: document.getElementById('favoritesList'),
     historyList: document.getElementById('historyList'),
     historySearch: document.getElementById('historySearch'),
@@ -98,6 +99,10 @@
     toast: document.getElementById('toast'),
     offlineStatusPill: document.getElementById('offlineStatusPill')
   };
+
+  function iconSvg(name, size = 15) {
+    return window.AppIcons ? window.AppIcons.svg(name, size) : '';
+  }
 
   function loadJSON(key, fallback) {
     try {
@@ -112,35 +117,42 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // ignore storage quota errors
+      // ignore
     }
   }
 
   let toastTimer = null;
   function showToast(message) {
+    if (!dom.toast) return;
     dom.toast.textContent = message;
     dom.toast.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      dom.toast.classList.add('hidden');
-    }, 2400);
+    toastTimer = setTimeout(() => dom.toast.classList.add('hidden'), 2400);
   }
 
   // ==================== THEME ====================
   function initTheme() {
-    const saved = localStorage.getItem(STORAGE_KEYS.theme);
-    applyTheme(saved || 'dark');
+    const saved = localStorage.getItem(STORAGE_KEYS.theme) || 'dark';
+    applyTheme(saved);
   }
 
   function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    if (dom.themeIcon) {
-      dom.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
-    }
-    localStorage.setItem(STORAGE_KEYS.theme, theme);
+    const valid = ['dark', 'beige', 'light'].includes(theme) ? theme : 'dark';
+    document.documentElement.setAttribute('data-theme', valid);
+    localStorage.setItem(STORAGE_KEYS.theme, valid);
+    dom.themeChoices.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeChoice === valid);
+    });
     if (window.medidaDesktop && typeof window.medidaDesktop.setTitleBarTheme === 'function') {
-      window.medidaDesktop.setTitleBarTheme(theme).catch(() => {});
+      window.medidaDesktop.setTitleBarTheme(valid).catch(() => {});
     }
+  }
+
+  function cycleTheme() {
+    const order = ['dark', 'beige', 'light'];
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    applyTheme(next);
   }
 
   // ==================== TABS ====================
@@ -153,6 +165,16 @@
     dom.tabPanels.forEach(panel => {
       panel.classList.toggle('active', panel.id === `tab-${tabName}`);
     });
+    if (dom.headerViewTitle) {
+      if (tabName === 'converter') {
+        const cat = MathEngine.getCategory(state.categoryId);
+        dom.headerViewTitle.textContent = cat.name;
+      } else if (tabName === 'quiz') {
+        dom.headerViewTitle.textContent = 'Praticar / Quiz';
+      } else if (tabName === 'saved') {
+        dom.headerViewTitle.textContent = 'Histórico e Favoritos';
+      }
+    }
     if (tabName === 'quiz' && !state.currentQuiz) {
       loadNewQuizQuestion();
     }
@@ -161,7 +183,7 @@
     }
   }
 
-  // ==================== CATEGORIES & CONVERTER ====================
+  // ==================== CATEGORIES ====================
   function renderCategories(filterText = '') {
     const q = filterText.trim().toLowerCase();
     dom.categoryGrid.innerHTML = '';
@@ -175,27 +197,47 @@
     });
 
     if (matches.length === 0) {
-      dom.categoryGrid.innerHTML = '<span class="muted-small">Nenhuma categoria ou unidade encontrada.</span>';
+      dom.categoryGrid.innerHTML = '<div class="muted-label" style="padding:8px;">Nenhuma unidade encontrada.</div>';
       return;
     }
 
-    matches.forEach(cat => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `cat-btn${cat.id === state.categoryId ? ' active' : ''}`;
-      btn.setAttribute('role', 'option');
-      btn.setAttribute('aria-selected', String(cat.id === state.categoryId));
-      btn.innerHTML = `<span>${cat.icon}</span><span>${cat.name}</span>`;
-      btn.addEventListener('click', () => selectCategory(cat.id));
-      dom.categoryGrid.appendChild(btn);
+    const isSidebarGrouped = dom.categoryGrid.classList.contains('sidebar-categories');
+
+    if (isSidebarGrouped) {
+      const groupOrder = ['Básicas', 'Física & Engenharia', 'Cotidiano & Digital'];
+      groupOrder.forEach(groupName => {
+        const items = matches.filter(c => (c.group || 'Básicas') === groupName);
+        if (items.length === 0) return;
+        const lbl = document.createElement('div');
+        lbl.className = 'nav-group-label';
+        lbl.textContent = groupName;
+        dom.categoryGrid.appendChild(lbl);
+
+        items.forEach(cat => dom.categoryGrid.appendChild(createCategoryButton(cat)));
+      });
+    } else {
+      matches.forEach(cat => dom.categoryGrid.appendChild(createCategoryButton(cat)));
+    }
+  }
+
+  function createCategoryButton(cat) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `cat-btn${cat.id === state.categoryId ? ' active' : ''}`;
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', String(cat.id === state.categoryId));
+    btn.innerHTML = `${iconSvg(cat.icon, 15)}<span>${cat.name}</span>`;
+    btn.addEventListener('click', () => {
+      selectCategory(cat.id);
+      switchTab('converter');
     });
+    return btn;
   }
 
   function selectCategory(catId, preferredFrom = null, preferredTo = null) {
     const cat = MathEngine.getCategory(catId);
     state.categoryId = cat.id;
 
-    // Smart default pair per category
     const defaultPairs = {
       length: ['km', 'm'],
       mass: ['kg', 'g'],
@@ -220,7 +262,7 @@
     state.toUnitId = preferredTo || defTo;
 
     populateUnitSelects(cat);
-    renderCategories(dom.categorySearch.value);
+    renderCategories(dom.categorySearch ? dom.categorySearch.value : '');
     updateConversion();
   }
 
@@ -242,8 +284,15 @@
 
     dom.fromUnit.value = state.fromUnitId;
     dom.toUnit.value = state.toUnitId;
-    dom.activeCategoryPill.textContent = `${cat.icon} ${cat.name}`;
-    dom.activeCategoryDesc.textContent = cat.description;
+    if (dom.activeCategoryPill) {
+      dom.activeCategoryPill.innerHTML = `${iconSvg(cat.icon, 14)}<span>${cat.name}</span>`;
+    }
+    if (dom.activeCategoryDesc) {
+      dom.activeCategoryDesc.textContent = cat.description;
+    }
+    if (dom.headerViewTitle) {
+      dom.headerViewTitle.textContent = cat.name;
+    }
   }
 
   function renderSteps(container, steps) {
@@ -320,7 +369,7 @@
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'equiv-item';
-      item.title = `Clique para ver o passo a passo de ${fromUnit.symbol} → ${u.symbol}`;
+      item.title = `Ver passo a passo de ${fromUnit.symbol} para ${u.symbol}`;
       item.innerHTML = `
         <span class="equiv-val">${MathEngine.formatNumber(conv.result, 4)} ${u.symbol}</span>
         <span class="equiv-unit">${u.name}</span>
@@ -344,8 +393,8 @@
   }
 
   function updateFavoriteStar() {
+    if (!dom.favoritePairBtn) return;
     const isFav = isCurrentPairFavorite();
-    dom.favoritePairBtn.textContent = isFav ? '★' : '☆';
     dom.favoritePairBtn.classList.toggle('is-fav', isFav);
     dom.favoritePairBtn.title = isFav ? 'Remover dos favoritos' : 'Favoritar esta conversão';
   }
@@ -355,7 +404,7 @@
     const existingIdx = state.favorites.findIndex(f => f.key === key);
     if (existingIdx >= 0) {
       state.favorites.splice(existingIdx, 1);
-      showToast('Removido dos favoritos');
+      showToast('Removido dos favoritos.');
     } else {
       const cat = MathEngine.getCategory(state.categoryId);
       const fromU = MathEngine.getUnit(cat, state.fromUnitId);
@@ -373,7 +422,7 @@
         toName: toU.name,
         createdAt: Date.now()
       });
-      showToast('⭐ Adicionado aos favoritos!');
+      showToast('Adicionado aos favoritos.');
     }
     saveJSON(STORAGE_KEYS.favorites, state.favorites);
     updateFavoriteStar();
@@ -406,33 +455,34 @@
     if (state.history.length > 60) state.history.pop();
     saveJSON(STORAGE_KEYS.history, state.history);
     updateSavedBadge();
-    showToast('💾 Conversão salva no histórico!');
+    showToast('Conversão salva no histórico.');
   }
 
   function updateSavedBadge() {
-    dom.savedCountBadge.textContent = String(state.favorites.length + state.history.length);
+    if (dom.savedCountBadge) {
+      dom.savedCountBadge.textContent = String(state.favorites.length + state.history.length);
+    }
   }
 
   function renderSavedLists() {
-    // Favorites
     dom.favoritesList.innerHTML = '';
     if (state.favorites.length === 0) {
-      dom.favoritesList.innerHTML = '<div class="empty-state">Nenhum favorito ainda. Clique na estrela ☆ no conversor para fixar pares frequentes.</div>';
+      dom.favoritesList.innerHTML = '<div class="empty-state">Nenhum favorito salvo. Use o ícone de estrela no conversor para fixar pares frequentes.</div>';
     } else {
       state.favorites.forEach((fav, idx) => {
         const div = document.createElement('div');
         div.className = 'saved-item';
         div.innerHTML = `
           <div class="saved-item-main">
-            <div class="saved-item-eq">${fav.categoryIcon} ${fav.fromName} (${fav.fromSymbol}) → ${fav.toName} (${fav.toSymbol})</div>
+            <div class="saved-item-eq">${fav.fromName} (${fav.fromSymbol}) → ${fav.toName} (${fav.toSymbol})</div>
             <div class="saved-item-meta">${fav.categoryName}</div>
           </div>
-          <button type="button" class="btn btn-ghost btn-icon" title="Remover favorito">🗑️</button>
+          <button type="button" class="icon-btn" title="Remover favorito">${iconSvg('trash', 14)}</button>
         `;
         div.querySelector('.saved-item-main').addEventListener('click', () => {
           selectCategory(fav.categoryId, fav.fromUnitId, fav.toUnitId);
           switchTab('converter');
-          showToast('Favorito carregado!');
+          showToast('Favorito carregado.');
         });
         div.querySelector('button').addEventListener('click', () => {
           state.favorites.splice(idx, 1);
@@ -445,8 +495,7 @@
       });
     }
 
-    // History
-    const q = dom.historySearch.value.trim().toLowerCase();
+    const q = dom.historySearch ? dom.historySearch.value.trim().toLowerCase() : '';
     const filtered = state.history.filter(item =>
       !q ||
       item.equation.toLowerCase().includes(q) ||
@@ -456,24 +505,24 @@
 
     dom.historyList.innerHTML = '';
     if (filtered.length === 0) {
-      dom.historyList.innerHTML = '<div class="empty-state">Nenhuma conversão salva no histórico. Use o botão "Salvar no histórico" no conversor.</div>';
+      dom.historyList.innerHTML = '<div class="empty-state">Nenhuma conversão salva no histórico.</div>';
     } else {
       filtered.forEach(item => {
         const div = document.createElement('div');
         div.className = 'saved-item';
         div.innerHTML = `
           <div class="saved-item-main">
-            <div class="saved-item-eq">${item.categoryIcon} ${item.equation}</div>
+            <div class="saved-item-eq">${item.equation}</div>
             <div class="saved-item-meta">${item.categoryName} • ${item.timestamp}</div>
           </div>
-          <button type="button" class="btn btn-ghost btn-icon" title="Apagar item">🗑️</button>
+          <button type="button" class="icon-btn" title="Apagar item">${iconSvg('trash', 14)}</button>
         `;
         div.querySelector('.saved-item-main').addEventListener('click', () => {
           state.inputRaw = item.inputRaw;
           dom.inputValue.value = item.inputRaw;
           selectCategory(item.categoryId, item.fromUnitId, item.toUnitId);
           switchTab('converter');
-          showToast('Conversão restaurada do histórico!');
+          showToast('Conversão restaurada.');
         });
         div.querySelector('button').addEventListener('click', () => {
           state.history = state.history.filter(h => h.id !== item.id);
@@ -488,11 +537,11 @@
 
   // ==================== QUIZ MODE ====================
   function populateQuizFilters() {
-    dom.quizCategoryFilter.innerHTML = '<option value="all">🌐 Todas as categorias</option>';
+    dom.quizCategoryFilter.innerHTML = '<option value="all">Todas as categorias</option>';
     window.UNIT_CATEGORIES.forEach(cat => {
       const opt = document.createElement('option');
       opt.value = cat.id;
-      opt.textContent = `${cat.icon} ${cat.name}`;
+      opt.textContent = cat.name;
       dom.quizCategoryFilter.appendChild(opt);
     });
   }
@@ -514,10 +563,10 @@
     state.quizAnswered = false;
 
     const sol = q.solution;
-    const diffNames = { easy: '🟢 Fácil', medium: '🟡 Médio', hard: '🔴 Difícil' };
+    const diffNames = { easy: 'Fácil', medium: 'Médio', hard: 'Difícil' };
 
-    dom.quizQuestionCat.textContent = `${sol.category.icon} ${sol.category.name}`;
-    dom.quizQuestionDiff.textContent = diffNames[diff] || diff;
+    dom.quizQuestionCat.innerHTML = `${iconSvg(sol.category.icon, 14)}<span>${sol.category.name}</span>`;
+    dom.quizQuestionDiff.textContent = `Nível: ${diffNames[diff] || diff}`;
     dom.quizPrompt.innerHTML = `Converta <strong>${MathEngine.formatNumber(q.value)} ${sol.fromUnit.symbol}</strong> (${sol.fromUnit.name.toLowerCase()}) para <strong>${sol.toUnit.name.toLowerCase()} (${sol.toUnit.symbol})</strong>:`;
     dom.quizUnitSuffix.textContent = sol.toUnit.symbol;
     dom.quizAnswerInput.value = '';
@@ -525,7 +574,7 @@
     dom.quizSubmitBtn.disabled = false;
 
     dom.quizHintBox.classList.add('hidden');
-    dom.quizHintText.textContent = `Fórmula: ${sol.formula}`;
+    dom.quizHintText.textContent = sol.formula;
     dom.quizFeedbackBox.classList.add('hidden');
 
     dom.quizAnswerInput.focus();
@@ -538,7 +587,7 @@
     const expected = state.currentQuiz.solution.result;
     const check = MathEngine.checkQuizAnswer(dom.quizAnswerInput.value, expected);
     if (!check.valid) {
-      showToast('Digite um número válido (ex.: 12,5)');
+      showToast('Digite um número válido (ex.: 12,5).');
       return;
     }
 
@@ -562,8 +611,8 @@
 
     dom.quizFeedbackBanner.className = `feedback-banner ${check.correct ? 'correct' : 'wrong'}`;
     dom.quizFeedbackBanner.textContent = check.correct
-      ? `✅ Excelente! Resposta correta: ${expectedFormatted}`
-      : `❌ Quase lá! Você respondeu ${MathEngine.formatNumber(check.userValue)} ${sol.toUnit.symbol}, mas o valor correto é ${expectedFormatted}. Veja abaixo como resolver:`;
+      ? `Correto! O resultado exato é ${expectedFormatted}.`
+      : `Incorreto. Você informou ${MathEngine.formatNumber(check.userValue)} ${sol.toUnit.symbol}, mas o valor correto é ${expectedFormatted}.`;
 
     dom.quizSolutionFormula.textContent = sol.formula;
     renderSteps(dom.quizSolutionSteps, sol.steps);
@@ -575,67 +624,65 @@
   function initPWA() {
     if (window.medidaDesktop && window.medidaDesktop.isElectron) {
       document.body.classList.add('is-electron');
-      if (dom.offlineStatusPill) {
-        dom.offlineStatusPill.textContent = '💻 App Desktop Local';
-      }
+      if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = 'Aplicativo Desktop Local';
       return;
     }
 
-    // Register Service Worker only on http/https (localhost or GitHub Pages)
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       navigator.serviceWorker.register('./sw.js').then(() => {
-        if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = '⚡ Pronto para Offline & App';
-      }).catch(() => {
-        if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = '⚡ Modo Local Ativo';
-      });
+        if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = 'Pronto para Offline e Instalação';
+      }).catch(() => {});
     }
 
-    // Detect if already running as installed standalone app
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone) {
-      if (dom.installAppBtn) dom.installAppBtn.classList.add('hidden');
-      if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = '📱 Executando como App';
+    if (isStandalone && dom.offlineStatusPill) {
+      dom.offlineStatusPill.textContent = 'Executando em modo Aplicativo';
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredInstallPrompt = e;
-      if (dom.installAppBtn) dom.installAppBtn.classList.remove('hidden');
     });
 
     window.addEventListener('appinstalled', () => {
       state.deferredInstallPrompt = null;
-      if (dom.installAppBtn) dom.installAppBtn.classList.add('hidden');
-      showToast('🎉 MedidaMestre instalado!');
+      showToast('MedidaMestre instalado com sucesso.');
     });
   }
 
   async function handleInstallClick() {
     if (window.medidaDesktop && typeof window.medidaDesktop.createDesktopShortcut === 'function') {
       const res = await window.medidaDesktop.createDesktopShortcut();
-      showToast(res && res.ok ? '💻 Atalho criado na Área de Trabalho!' : 'Não foi possível criar o atalho.');
+      showToast(res && res.ok ? 'Atalho criado na Área de Trabalho.' : 'Não foi possível criar o atalho.');
       return;
     }
     if (state.deferredInstallPrompt) {
       state.deferredInstallPrompt.prompt();
       const { outcome } = await state.deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        state.deferredInstallPrompt = null;
-      }
+      if (outcome === 'accepted') state.deferredInstallPrompt = null;
     } else if (dom.installModal) {
       dom.installModal.classList.remove('hidden');
     }
   }
 
-  // ==================== EVENT LISTENERS ====================
+  // ==================== EVENTS ====================
   function bindEvents() {
     dom.navTabs.forEach(tab => {
       tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
 
-    dom.themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      applyTheme(current === 'dark' ? 'light' : 'dark');
+    if (dom.toggleSidebarBtn && dom.sidebar) {
+      dom.toggleSidebarBtn.addEventListener('click', () => {
+        dom.sidebar.classList.toggle('collapsed');
+      });
+    }
+
+    if (dom.themeToggleBtn) {
+      dom.themeToggleBtn.addEventListener('click', cycleTheme);
+    }
+
+    dom.themeChoices.forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
     });
 
     if (dom.installAppBtn) dom.installAppBtn.addEventListener('click', handleInstallClick);
@@ -647,9 +694,9 @@
       });
     }
 
-    dom.categorySearch.addEventListener('input', (e) => {
-      renderCategories(e.target.value);
-    });
+    if (dom.categorySearch) {
+      dom.categorySearch.addEventListener('input', (e) => renderCategories(e.target.value));
+    }
 
     dom.inputValue.addEventListener('input', (e) => {
       state.inputRaw = e.target.value;
@@ -693,13 +740,12 @@
       const text = `${MathEngine.formatNumber(data.result)} ${data.toUnit.symbol}`;
       try {
         await navigator.clipboard.writeText(text);
-        showToast(`📋 Copiado: ${text}`);
+        showToast(`Copiado: ${text}`);
       } catch {
         showToast('Resultado pronto para seleção.');
       }
     });
 
-    // Keyboard shortcut Ctrl+I to swap units
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey && e.key.toLowerCase() === 'i') {
         e.preventDefault();
@@ -707,23 +753,19 @@
       }
     });
 
-    // Quiz events
     dom.quizCategoryFilter.addEventListener('change', loadNewQuizQuestion);
     dom.quizDifficultyFilter.addEventListener('change', loadNewQuizQuestion);
     dom.quizForm.addEventListener('submit', handleQuizSubmit);
-    dom.quizHintBtn.addEventListener('click', () => {
-      dom.quizHintBox.classList.remove('hidden');
-    });
+    dom.quizHintBtn.addEventListener('click', () => dom.quizHintBox.classList.remove('hidden'));
     dom.quizNextBtn.addEventListener('click', loadNewQuizQuestion);
     dom.resetQuizStatsBtn.addEventListener('click', () => {
       state.quizStats = { correct: 0, total: 0, streak: 0, bestStreak: 0 };
       saveJSON(STORAGE_KEYS.quizStats, state.quizStats);
       renderQuizStats();
-      showToast('Estatísticas do quiz zeradas.');
+      showToast('Estatísticas zeradas.');
     });
 
-    // Saved tab events
-    dom.historySearch.addEventListener('input', renderSavedLists);
+    if (dom.historySearch) dom.historySearch.addEventListener('input', renderSavedLists);
     dom.clearFavoritesBtn.addEventListener('click', () => {
       state.favorites = [];
       saveJSON(STORAGE_KEYS.favorites, []);
@@ -741,7 +783,6 @@
     });
   }
 
-  // ==================== BOOTSTRAP ====================
   function init() {
     initTheme();
     populateQuizFilters();

@@ -34,7 +34,8 @@ updateJsonVersion('package.json');
 updateJsonVersion('mobile-apk/package.json');
 replaceInFile('sw.js', /const CACHE_NAME = 'medidamestre-pc-v[^']+';/, `const CACHE_NAME = 'medidamestre-pc-v${VERSION}';`);
 replaceInFile('mobile-android/sw.js', /const CACHE_NAME = 'medidamestre-mobile-v[^']+';/, `const CACHE_NAME = 'medidamestre-mobile-v${VERSION}';`);
-replaceInFile('index.html', /<span class="version-pill">v[0-9.]+ PC<\/span>/, `<span class="version-pill">v${VERSION} PC</span>`);
+replaceInFile('index.html', /<span class="version-tag">v[0-9.]+ PC<\/span>/, `<span class="version-tag">v${VERSION} PC</span>`);
+replaceInFile('index.html', /MedidaMestre v[0-9.]+/, `MedidaMestre v${VERSION}`);
 replaceInFile('mobile-android/index.html', /<span class="m-version">v[0-9.]+ Mobile<\/span>/, `<span class="m-version">v${VERSION} Mobile</span>`);
 
 // 2. Sincroniza js/*.js para mobile-android/js/

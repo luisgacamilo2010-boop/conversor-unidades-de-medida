@@ -1,27 +1,20 @@
-# 📐 MedidaMestre v2.0.0 — Conversor Universal & Tutor de Medidas
+# MedidaMestre v2.1.0 — Conversor Universal & Tutor de Medidas
 
-Aplicativo **100% local, offline e gratuito**, construído sobre a **mesma base de arquitetura do Fluxa Systems** (Electron Desktop + PWA + Mobile Android/Capacitor APK + GitHub Actions), com visual **Obsidian & Champagne Gold** (PC) e **Midnight Navy & Champagne Sand** (Mobile).
+Aplicativo **100% local, offline e gratuito**, construído sobre a mesma base arquitetural do **Fluxa Systems** (Desktop + Mobile Android separados, ícones SVG minimalistas sem emojis, temas Obsidian / Café / Claro).
 
-## ✨ Recursos
-- **16 categorias e 120+ unidades** (Comprimento, Massa/Peso, Temperatura, Tempo, Área, Volume, Velocidade, Dados Digitais decimal e binário, Pressão, Energia, Potência, Ângulo, Frequência, Força, Consumo de Combustível e Densidade).
-- **Modo Professor (Passo a Passo)**: fórmula, substituição numérica etapa por etapa, explicação do porquê funciona assim e dica de cálculo mental.
-- **Modo Prática / Quiz**: 3 níveis de dificuldade com correção explicada passo a passo e estatísticas locais.
-- **Histórico & Favoritos locais** (`localStorage`) + alternância entre tema **Escuro (Obsidian Gold)** e **Claro (Warm Sand)**.
+## Como abrir em qualquer PC (sem instalar nada)
 
-## 📦 Versões e Plataformas Separadas no GitHub
-- **Branch `main`**: Projeto completo unificado (PC + Mobile + Capacitor + Workflows).
-- **Branch `v2.0.0-PC-Desktop`**: Versão dedicada **somente PC** (Desktop Electron + PWA + `iniciar-app.bat`).
-- **Branch `v2.0.0-Mobile-Android`**: Versão dedicada **somente Mobile Android** (`mobile-android/` + `mobile-apk/` com Capacitor).
-- **Tags de versão**: `v1.0.0` (versão inicial) e `v2.0.0` (Obsidian Gold PC + Mobile) disponíveis separadamente para download.
-- **GitHub Actions (Downloads prontos)**: na aba **Actions**, cada versão gera automaticamente:
-  - `MedidaMestre-v2.0.0-PC-Windows` (`.zip` portátil com executável Windows Electron)
-  - `MedidaMestre-v2.0.0-Android-APK` (`.apk` nativo instalável no Android)
+### Opção 1 — Download pronto na aba Releases (Recomendado)
+1. Acesse a aba **Releases** deste repositório e baixe `MedidaMestre-v2.1.0-PC-Windows-x64.zip`.
+2. Extraia a pasta e dê duplo clique em **`MedidaMestre.exe`**.
 
-## 🚀 Como usar localmente
-### No PC (Windows)
-1. **Sem instalar nada (Navegador / PWA):** dê duplo clique em `iniciar-app.bat` (abre em `http://localhost:8080` e permite instalar como app no Windows).
-2. **Como App Desktop Electron:** execute `npm install` e depois `npm start` (ou `npm run dist:fechado` para gerar o `.exe`).
+### Opção 2 — Baixando o ZIP direto do repositório (Code → Download ZIP)
+1. Baixe a branch `v2.1.0-PC-Desktop` (ou `main`) em ZIP e extraia.
+2. Dê duplo clique em **`Abrir MedidaMestre.vbs`** — ele abre em janela própria de aplicativo sem precisar de Node.js, Python ou qualquer instalação.
+3. Opcional: dê duplo clique em **`Instalar Atalho na Area de Trabalho.vbs`** para criar o atalho com ícone oficial na sua Área de Trabalho.
 
-### No Celular (Android)
-- Abra `mobile-android/index.html` via PWA/GitHub Pages ou baixe o **APK** compilado na aba **Actions** do GitHub.
-- Para sincronizar alterações entre PC e Mobile: `npm run sync:platforms`.
+## Versões e Plataformas separadas no GitHub
+- **Releases / Tags**: `v1.0.0`, `v2.0.0`, `v2.1.0` (com pacotes `.zip` para PC Windows e `.apk` para Android gerados automaticamente).
+- **Branch `main`**: Projeto completo unificado.
+- **Branch `v2.1.0-PC-Desktop`**: Somente a versão PC Desktop.
+- **Branch `v2.1.0-Mobile-Android`**: Somente a versão Mobile Android (`mobile-android/` + `mobile-apk/` Capacitor).

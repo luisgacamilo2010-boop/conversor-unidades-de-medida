@@ -96,21 +96,55 @@ html, body {
 }
 
 .m-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: linear-gradient(135deg, var(--sand-light), var(--sand-deep));
   color: var(--text-dark);
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: 900;
 }
 
 .m-brand h1 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   font-weight: 800;
+  letter-spacing: 0.06em;
   line-height: 1.15;
+}
+
+.m-brand h1 span { color: var(--sand); }
+
+.m-circle-btn svg,
+.m-search-icon,
+.m-hero-star svg,
+.m-swap-pill svg,
+.m-nav-btn svg,
+.m-hero-cat svg,
+.m-pill-gold svg,
+.cat-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.m-hero-cat,
+.m-pill-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.m-hero-star.is-fav svg {
+  fill: currentColor;
+}
+
+.m-swap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .m-version {

@@ -7,7 +7,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'length',
     name: 'Comprimento',
-    icon: '📏',
+    group: 'Básicas',
+    icon: 'length',
     baseUnit: 'm',
     type: 'linear',
     description: 'Mede distâncias, alturas, larguras e comprimentos lineares.',
@@ -30,7 +31,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'mass',
     name: 'Massa / Peso',
-    icon: '⚖️',
+    group: 'Básicas',
+    icon: 'mass',
     baseUnit: 'kg',
     type: 'linear',
     description: 'Mede a quantidade de matéria de um corpo (popularmente chamado de peso).',
@@ -49,7 +51,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'temperature',
     name: 'Temperatura',
-    icon: '🌡️',
+    group: 'Básicas',
+    icon: 'temperature',
     baseUnit: 'c',
     type: 'temperature',
     description: 'Mede o grau de agitação térmica das partículas (calor/frio).',
@@ -64,7 +67,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'time',
     name: 'Tempo',
-    icon: '⏱️',
+    group: 'Básicas',
+    icon: 'time',
     baseUnit: 's',
     type: 'linear',
     description: 'Mede a duração de eventos e intervalos temporais.',
@@ -83,7 +87,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'area',
     name: 'Área',
-    icon: '⬜',
+    group: 'Básicas',
+    icon: 'area',
     baseUnit: 'm2',
     type: 'linear',
     dimension: 2,
@@ -105,7 +110,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'volume',
     name: 'Volume / Capacidade',
-    icon: '🧪',
+    group: 'Básicas',
+    icon: 'volume',
     baseUnit: 'l',
     type: 'linear',
     dimension: 3,
@@ -129,7 +135,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'speed',
     name: 'Velocidade',
-    icon: '🚀',
+    group: 'Física & Engenharia',
+    icon: 'speed',
     baseUnit: 'ms',
     type: 'linear',
     description: 'Mede a taxa de variação de distância por unidade de tempo.',
@@ -146,7 +153,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'data',
     name: 'Dados Digitais',
-    icon: '💾',
+    group: 'Cotidiano & Digital',
+    icon: 'data',
     baseUnit: 'B',
     type: 'linear',
     description: 'Mede capacidade de armazenamento e tamanho de arquivos digitais.',
@@ -167,7 +175,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'pressure',
     name: 'Pressão',
-    icon: '🧭',
+    group: 'Física & Engenharia',
+    icon: 'pressure',
     baseUnit: 'pa',
     type: 'linear',
     description: 'Mede a força aplicada perpendicularmente por unidade de área (P = F / A).',
@@ -185,7 +194,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'energy',
     name: 'Energia',
-    icon: '⚡',
+    group: 'Física & Engenharia',
+    icon: 'energy',
     baseUnit: 'j',
     type: 'linear',
     description: 'Mede a capacidade de realizar trabalho ou transferir calor.',
@@ -204,7 +214,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'power',
     name: 'Potência',
-    icon: '🔌',
+    group: 'Física & Engenharia',
+    icon: 'power',
     baseUnit: 'w',
     type: 'linear',
     description: 'Mede a rapidez com que a energia é consumida ou transferida (P = E / t).',
@@ -221,7 +232,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'angle',
     name: 'Ângulo',
-    icon: '📐',
+    group: 'Física & Engenharia',
+    icon: 'angle',
     baseUnit: 'deg',
     type: 'linear',
     description: 'Mede a abertura entre duas semirretas com a mesma origem.',
@@ -238,7 +250,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'frequency',
     name: 'Frequência',
-    icon: '〰️',
+    group: 'Física & Engenharia',
+    icon: 'frequency',
     baseUnit: 'hz',
     type: 'linear',
     description: 'Mede o número de ciclos ou repetições que ocorrem por segundo.',
@@ -254,7 +267,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'force',
     name: 'Força',
-    icon: '🧲',
+    group: 'Física & Engenharia',
+    icon: 'force',
     baseUnit: 'n',
     type: 'linear',
     description: 'Mede a interação capaz de alterar o estado de movimento de um corpo (F = m × a).',
@@ -270,7 +284,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'fuel',
     name: 'Consumo Combustível',
-    icon: '⛽',
+    group: 'Cotidiano & Digital',
+    icon: 'fuel',
     baseUnit: 'kml',
     type: 'fuel',
     description: 'Mede a eficiência energética de veículos (distância por volume ou volume por distância).',
@@ -285,7 +300,8 @@ window.UNIT_CATEGORIES = [
   {
     id: 'density',
     name: 'Densidade',
-    icon: '🧱',
+    group: 'Física & Engenharia',
+    icon: 'density',
     baseUnit: 'kgm3',
     type: 'linear',
     description: 'Mede a concentração de massa em um determinado volume (d = m / V).',

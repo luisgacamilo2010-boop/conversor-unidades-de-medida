@@ -60,10 +60,13 @@ function createWindow() {
 ipcMain.handle('medida:set-titlebar-theme', async (_event, theme) => {
   if (!mainWindow || typeof mainWindow.setTitleBarOverlay !== 'function') return { ok: false };
   try {
-    const chosen = theme === 'light'
-      ? { color: '#eae3d8', symbolColor: '#1c1917' }
-      : { color: '#14171f', symbolColor: '#f0cba4' };
-    mainWindow.setTitleBarOverlay({ ...chosen, height: 40 });
+    const palettes = {
+      dark: { color: '#12141a', symbolColor: '#e4be93' },
+      beige: { color: '#221a15', symbolColor: '#e7ae7e' },
+      light: { color: '#f7f8fa', symbolColor: '#181c24' }
+    };
+    const chosen = palettes[theme] || palettes.dark;
+    mainWindow.setTitleBarOverlay({ ...chosen, height: 36 });
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err.message };

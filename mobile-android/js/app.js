@@ -796,6 +796,31 @@
     });
   }
 
+  function runSplashScreen() {
+    const splash = document.getElementById('appSplash');
+    const bar = document.getElementById('splashProgressBar');
+    const status = document.getElementById('splashStatusText');
+    if (!splash) return;
+
+    const steps = [
+      { delay: 120, pct: '42%', text: 'Carregando 16 categorias e 120+ unidades...' },
+      { delay: 420, pct: '78%', text: 'Preparando Modo Professor e Quiz...' },
+      { delay: 740, pct: '100%', text: 'Pronto.' }
+    ];
+
+    steps.forEach((s) => {
+      setTimeout(() => {
+        if (bar) bar.style.width = s.pct;
+        if (status) status.textContent = s.text;
+      }, s.delay);
+    });
+
+    setTimeout(() => {
+      splash.classList.add('splash-hide');
+      setTimeout(() => splash.remove(), 380);
+    }, 980);
+  }
+
   function init() {
     initTheme();
     populateQuizFilters();
@@ -813,6 +838,7 @@
     }
 
     updateSavedBadge();
+    runSplashScreen();
   }
 
   init();

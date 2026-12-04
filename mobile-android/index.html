@@ -13,13 +13,28 @@
   <link rel="stylesheet" href="css/mobile.css" />
 </head>
 <body>
+  <!-- TELA DE CARREGAMENTO MOBILE -->
+  <div id="appSplash" class="app-splash" role="status" aria-live="polite" aria-label="Carregando MedidaMestre">
+    <div class="splash-card">
+      <div class="splash-logo-ring">
+        <img src="icons/icon-192.png" alt="MedidaMestre" class="splash-logo" />
+      </div>
+      <div class="splash-title">MEDIDA <span>MESTRE</span></div>
+      <div class="splash-subtitle" id="splashStatusText">Inicializando motor de medidas...</div>
+      <div class="splash-progress-track">
+        <div class="splash-progress-bar" id="splashProgressBar"></div>
+      </div>
+      <div class="splash-credit">Desenvolvido por Luis Guilherme Alexandre Camilo</div>
+    </div>
+  </div>
+
   <div class="mobile-app">
     <header class="m-header">
       <div class="m-brand">
         <span class="m-logo" aria-hidden="true"><img src="icons/icon-192.png" alt="MedidaMestre" /></span>
         <div>
           <h1>MEDIDA <span>MESTRE</span></h1>
-          <span class="m-version">v2.2.0 Mobile</span>
+          <span class="m-version">v2.2.1 Mobile</span>
         </div>
       </div>
       <div class="m-header-actions">

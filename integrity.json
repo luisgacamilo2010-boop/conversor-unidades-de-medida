@@ -1,19 +1,19 @@
 {
   "app": "MedidaMestre",
   "author": "Luis Guilherme Alexandre Camilo",
-  "version": "2.2.0",
-  "generatedAt": "2026-12-04T18:25:50.525Z",
+  "version": "2.2.1",
+  "generatedAt": "2026-12-04T18:59:19.306Z",
   "algorithm": "sha256",
   "files": {
-    "index.html": "8e6a3b41000dc08108d2895da7fe34b987ca25a1a1d6e4f03d9a88e604675479",
-    "css/style.css": "38b4acf1e7704a6fbb901015330f2573a21ec524f2ff55a16d732d164889eef9",
+    "index.html": "a499a44f3d63fe5b8cae09b42a4022f6f2f8c3351127bba40797de9511d889f3",
+    "css/style.css": "3aba7d26874b2a59e1d89caafefebb5d84979a612a3ae4f887646cce41aae356",
     "js/icons.js": "2de5e89f26eac70bbccdc3e8bac164f8dab2c58da18bd7ab257c8e998d574b95",
     "js/units-data.js": "4075bba99e8eb6beceb5a24af3c99ed81caa25b4ca34c411e5a8370b15bbf065",
     "js/math-engine.js": "1f521151bc0f30b9191c3bbd9a6dc306b5e88e32af95240532e3eadf67d54fce",
-    "js/app.js": "ff7bb49b72a09598ec4d76be11a1c596d60094b7c21f5577db1044d1f50a9b8f",
+    "js/app.js": "7576e69d8f3235882358fd6112dd1ed0e6aada83ce84e9bd82984508ddf57e7d",
     "main.js": "ebe6b850ffc566b1dc4afb8da65dc83883312b3d924ba922fc7036e748742c91",
     "preload.js": "0270781bb4c3f2cb9a46a8b05bb26899635be10667d4577cdffa68ffb8139b24",
     "manifest.json": "cbd416c086ac80c149698c0c5b3ce48528be360731d3df8ffd5a78539b4e8595",
-    "sw.js": "1b466deef4c4938bff568b30376c058a47e7c8f3bb555addd4ba49c2585013e3"
+    "sw.js": "28f566d25df00a5075c398b233cbb67a8155ad8ba82cda6d9d5b103146dac1c1"
   }
 }

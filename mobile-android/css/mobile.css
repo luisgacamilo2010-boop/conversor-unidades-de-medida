@@ -96,15 +96,21 @@ html, body {
 }
 
 .m-logo {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--sand-light), var(--sand-deep));
-  color: var(--text-dark);
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  font-weight: 900;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.m-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .m-brand h1 {

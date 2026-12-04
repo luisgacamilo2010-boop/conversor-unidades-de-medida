@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medidamestre-pc-v2.1.0';
+const CACHE_NAME = 'medidamestre-pc-v2.1.1';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const ASSETS = [
   './js/app.js',
   './manifest.json',
   './version.json',
-  './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

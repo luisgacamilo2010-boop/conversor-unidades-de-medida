@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="MedidaMestre — Conversor universal de unidades 100% local e gratuito, com cálculos passo a passo, aulas rápidas e modo prática." />
+  <title>MedidaMestre — Conversor &amp; Tutor de Medidas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">📐</div>
+          <div class="brand-text">
+            <h1>MedidaMestre</h1>
+            <span class="brand-sub">Conversor &amp; Tutor Local</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Navegação principal">
+          <button class="nav-tab active" data-tab="converter" role="tab" aria-selected="true">
+            <span class="tab-icon">🔄</span>
+            <span>Conversor</span>
+          </button>
+          <button class="nav-tab" data-tab="quiz" role="tab" aria-selected="false">
+            <span class="tab-icon">🎯</span>
+            <span>Praticar / Quiz</span>
+          </button>
+          <button class="nav-tab" data-tab="saved" role="tab" aria-selected="false">
+            <span class="tab-icon">⭐</span>
+            <span>Histórico &amp; Favoritos</span>
+            <span class="badge-count" id="savedCountBadge">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="installAppBtn" class="btn btn-primary btn-sm" title="Instalar como aplicativo no computador">
+            <span>💻</span>
+            <span class="btn-label">Instalar App</span>
+          </button>
+          <button id="themeToggleBtn" class="btn btn-ghost btn-icon" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: CONVERTER ==================== -->
+      <section id="tab-converter" class="tab-panel active" role="tabpanel">
+        <!-- Category Selector Bar -->
+        <div class="category-bar card">
+          <div class="category-bar-header">
+            <h2>Escolha a grandeza</h2>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="search" id="categorySearch" placeholder="Buscar categoria ou unidade (ex.: km, psi, °C)..." autocomplete="off" />
+            </div>
+          </div>
+          <div id="categoryGrid" class="category-grid" role="listbox" aria-label="Categorias de medida"></div>
+        </div>
+
+        <!-- Converter + Didactic Split Layout -->
+        <div class="converter-workspace">
+          <!-- Left Column: Converter Controls & Quick Equivalents -->
+          <div class="workspace-left">
+            <div class="card converter-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="cat-pill" id="activeCategoryPill">📏 Comprimento</span>
+                  <p class="cat-desc" id="activeCategoryDesc"></p>
+                </div>
+                <button id="favoritePairBtn" class="btn btn-ghost btn-icon star-btn" title="Favoritar esta conversão" aria-label="Favoritar conversão">
+                  ☆
+                </button>
+              </div>
+
+              <div class="input-group">
+                <label for="inputValue">Valor para converter</label>
+                <div class="value-input-row">
+                  <input type="text" id="inputValue" inputmode="decimal" value="1" placeholder="Digite um número..." autocomplete="off" />
+                  <div class="quick-values" aria-label="Valores rápidos">
+                    <button type="button" class="chip-btn" data-quick-val="1">1</button>
+                    <button type="button" class="chip-btn" data-quick-val="10">10</button>
+                    <button type="button" class="chip-btn" data-quick-val="100">100</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="units-selector-row">
+                <div class="unit-field">
+                  <label for="fromUnit">De (Origem)</label>
+                  <select id="fromUnit"></select>
+                </div>
+
+                <button type="button" id="swapUnitsBtn" class="btn btn-secondary swap-btn" title="Inverter unidades (Ctrl+I)" aria-label="Inverter unidades">
+                  ⇄
+                </button>
+
+                <div class="unit-field">
+                  <label for="toUnit">Para (Destino)</label>
+                  <select id="toUnit"></select>
+                </div>
+              </div>
+
+              <!-- Result Box -->
+              <div class="result-box" aria-live="polite">
+                <div class="result-label-row">
+                  <span>Resultado</span>
+                  <span class="op-badge" id="operationBadge">× 1.000</span>
+                </div>
+                <div class="result-value-row">
+                  <div class="result-main">
+                    <span id="resultValue" class="result-number">1.000</span>
+                    <span id="resultSymbol" class="result-unit">m</span>
+                  </div>
+                </div>
+                <div class="result-equation" id="resultEquation">1 km = 1.000 m</div>
+                <div class="result-actions">
+                  <button type="button" id="copyResultBtn" class="btn btn-secondary btn-sm">📋 Copiar resultado</button>
+                  <button type="button" id="saveHistoryBtn" class="btn btn-secondary btn-sm">💾 Salvar no histórico</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Equivalents Card -->
+            <div class="card equivalents-card">
+              <div class="card-title-row">
+                <h3>📊 Outras equivalências</h3>
+                <span class="muted-small" id="equivSubtitle">para 1 km</span>
+              </div>
+              <div id="equivalentsGrid" class="equivalents-grid"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Didactic Step-by-Step Panel -->
+          <div class="workspace-right">
+            <div class="card didactic-card">
+              <div class="didactic-header">
+                <div>
+                  <span class="didactic-kicker">📘 MODO PROFESSOR</span>
+                  <h2>Como fazer essa operação</h2>
+                </div>
+              </div>
+
+              <!-- Formula Box -->
+              <div class="formula-box">
+                <div class="formula-label">Fórmula utilizada</div>
+                <div class="formula-text" id="formulaDisplay">m = km × 1.000</div>
+              </div>
+
+              <!-- Step by Step -->
+              <div class="steps-section">
+                <h3>Passo a passo do cálculo</h3>
+                <ol id="stepsList" class="steps-list"></ol>
+              </div>
+
+              <!-- Why It Works -->
+              <div class="info-callout callout-blue">
+                <div class="callout-title">💡 Entendendo o porquê</div>
+                <p id="whyItWorksText"></p>
+              </div>
+
+              <!-- Mental Math Tip -->
+              <div class="info-callout callout-amber" id="mentalTipBox">
+                <div class="callout-title">🧠 Dica de cálculo mental</div>
+                <p id="mentalTipText"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PRACTICE / QUIZ ==================== -->
+      <section id="tab-quiz" class="tab-panel" role="tabpanel">
+        <div class="quiz-layout">
+          <div class="card quiz-controls-card">
+            <div class="quiz-header-row">
+              <div>
+                <h2>🎯 Modo Prática &amp; Quiz</h2>
+                <p class="muted">Treine fazer conversões de cabeça ou no papel e veja a correção passo a passo.</p>
+              </div>
+              <button type="button" id="resetQuizStatsBtn" class="btn btn-ghost btn-sm">Zerar estatísticas</button>
+            </div>
+
+            <div class="quiz-filters">
+              <div class="filter-field">
+                <label for="quizCategoryFilter">Categoria</label>
+                <select id="quizCategoryFilter"></select>
+              </div>
+              <div class="filter-field">
+                <label for="quizDifficultyFilter">Dificuldade</label>
+                <select id="quizDifficultyFilter">
+                  <option value="easy">🟢 Fácil (métrico e cotidiano)</option>
+                  <option value="medium">🟡 Médio (temperaturas, área, volume)</option>
+                  <option value="hard">🔴 Difícil (imperial, física e engenharia)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-box">
+                <span class="stat-val" id="statCorrect">0</span>
+                <span class="stat-lbl">Acertos</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="statTotal">0</span>
+                <span class="stat-lbl">Respondidas</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="statStreak">0</span>
+                <span class="stat-lbl">Sequência 🔥</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="statAccuracy">0%</span>
+                <span class="stat-lbl">Precisão</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card quiz-question-card">
+            <div class="quiz-q-meta">
+              <span class="cat-pill" id="quizQuestionCat">📏 Comprimento</span>
+              <span class="difficulty-pill" id="quizQuestionDiff">Fácil</span>
+            </div>
+
+            <div class="quiz-prompt" id="quizPrompt">
+              Converta <strong>2 km</strong> para <strong>metros (m)</strong>
+            </div>
+
+            <form id="quizForm" class="quiz-answer-form" autocomplete="off">
+              <div class="quiz-input-wrap">
+                <input type="text" id="quizAnswerInput" inputmode="decimal" placeholder="Digite sua resposta..." required />
+                <span class="quiz-unit-suffix" id="quizUnitSuffix">m</span>
+              </div>
+              <div class="quiz-form-actions">
+                <button type="submit" id="quizSubmitBtn" class="btn btn-primary">Verificar resposta</button>
+                <button type="button" id="quizHintBtn" class="btn btn-secondary">💡 Ver dica da fórmula</button>
+                <button type="button" id="quizNextBtn" class="btn btn-ghost">Próxima pergunta →</button>
+              </div>
+            </form>
+
+            <div id="quizHintBox" class="info-callout callout-blue hidden">
+              <div class="callout-title">💡 Dica de fórmula</div>
+              <p id="quizHintText"></p>
+            </div>
+
+            <div id="quizFeedbackBox" class="quiz-feedback hidden">
+              <div id="quizFeedbackBanner" class="feedback-banner"></div>
+              <div class="quiz-solution">
+                <h3>Resolução passo a passo</h3>
+                <div class="formula-box compact">
+                  <div class="formula-text" id="quizSolutionFormula"></div>
+                </div>
+                <ol id="quizSolutionSteps" class="steps-list"></ol>
+                <div class="info-callout callout-amber">
+                  <div class="callout-title">🧠 Dica para lembrar</div>
+                  <p id="quizSolutionTip"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: HISTORY & FAVORITES ==================== -->
+      <section id="tab-saved" class="tab-panel" role="tabpanel">
+        <div class="saved-layout">
+          <!-- Favorites -->
+          <div class="card saved-section">
+            <div class="card-title-row">
+              <h2>⭐ Conversões Favoritas</h2>
+              <button type="button" id="clearFavoritesBtn" class="btn btn-ghost btn-sm">Limpar favoritos</button>
+            </div>
+            <p class="muted-small">Clique em qualquer favorito para abrir direto no conversor com o passo a passo.</p>
+            <div id="favoritesList" class="saved-list"></div>
+          </div>
+
+          <!-- History -->
+          <div class="card saved-section">
+            <div class="card-title-row">
+              <h2>🕒 Histórico Local</h2>
+              <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-sm">Limpar histórico</button>
+            </div>
+            <div class="search-wrap full-width">
+              <span class="search-icon">🔍</span>
+              <input type="search" id="historySearch" placeholder="Filtrar histórico..." autocomplete="off" />
+            </div>
+            <div id="historyList" class="saved-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>MedidaMestre — 100% local, offline e gratuito.</span>
+      <span id="offlineStatusPill" class="status-pill">⚡ Modo Local Ativo</span>
+    </footer>
+  </div>
+
+  <!-- Install Help Modal -->
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="installModalTitle">💻 Instalar MedidaMestre no PC</h3>
+        <button type="button" id="closeInstallModal" class="btn btn-ghost btn-icon" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="installModalBody">
+        <p>Você pode instalar o <strong>MedidaMestre</strong> como um aplicativo independente no Windows (abre em janela própria e funciona 100% offline):</p>
+        <ol class="modal-steps">
+          <li>Abra o aplicativo pelo arquivo <code>iniciar-app.bat</code> (para rodar em <code>http://localhost:8080</code>).</li>
+          <li>No <strong>Chrome</strong> ou <strong>Microsoft Edge</strong>, clique no ícone de instalação (<strong>⊕</strong> ou <strong>💻</strong>) na barra de endereço, no canto superior direito.</li>
+          <li>Clique em <strong>Instalar</strong>. Um atalho será criado na Área de Trabalho e no Menu Iniciar!</li>
+        </ol>
+        <p class="muted-small">O app instalado e a versão do navegador funcionam de forma idêntica, cada um com sua própria janela.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="closeInstallModalBtn" class="btn btn-primary">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="units-data.js"></script>
+  <script src="math-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

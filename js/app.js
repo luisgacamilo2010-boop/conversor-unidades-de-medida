@@ -129,14 +129,18 @@
   // ==================== THEME ====================
   function initTheme() {
     const saved = localStorage.getItem(STORAGE_KEYS.theme);
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+    applyTheme(saved || 'dark');
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    dom.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+    if (dom.themeIcon) {
+      dom.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
     localStorage.setItem(STORAGE_KEYS.theme, theme);
+    if (window.medidaDesktop && typeof window.medidaDesktop.setTitleBarTheme === 'function') {
+      window.medidaDesktop.setTitleBarTheme(theme).catch(() => {});
+    }
   }
 
   // ==================== TABS ====================
@@ -567,45 +571,58 @@
     dom.quizFeedbackBox.classList.remove('hidden');
   }
 
-  // ==================== PWA & INSTALL ====================
+  // ==================== PWA & DESKTOP ====================
   function initPWA() {
-    // Register Service Worker only on http/https (localhost)
+    if (window.medidaDesktop && window.medidaDesktop.isElectron) {
+      document.body.classList.add('is-electron');
+      if (dom.offlineStatusPill) {
+        dom.offlineStatusPill.textContent = '💻 App Desktop Local';
+      }
+      return;
+    }
+
+    // Register Service Worker only on http/https (localhost or GitHub Pages)
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       navigator.serviceWorker.register('./sw.js').then(() => {
-        dom.offlineStatusPill.textContent = '⚡ Pronto para Offline & App';
+        if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = '⚡ Pronto para Offline & App';
       }).catch(() => {
-        dom.offlineStatusPill.textContent = '⚡ Modo Local Ativo';
+        if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = '⚡ Modo Local Ativo';
       });
     }
 
     // Detect if already running as installed standalone app
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone) {
-      dom.installAppBtn.classList.add('hidden');
-      dom.offlineStatusPill.textContent = '💻 Executando como App Instalado';
+      if (dom.installAppBtn) dom.installAppBtn.classList.add('hidden');
+      if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = '📱 Executando como App';
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredInstallPrompt = e;
-      dom.installAppBtn.classList.remove('hidden');
+      if (dom.installAppBtn) dom.installAppBtn.classList.remove('hidden');
     });
 
     window.addEventListener('appinstalled', () => {
       state.deferredInstallPrompt = null;
-      dom.installAppBtn.classList.add('hidden');
-      showToast('🎉 MedidaMestre instalado no seu PC!');
+      if (dom.installAppBtn) dom.installAppBtn.classList.add('hidden');
+      showToast('🎉 MedidaMestre instalado!');
     });
   }
 
   async function handleInstallClick() {
+    if (window.medidaDesktop && typeof window.medidaDesktop.createDesktopShortcut === 'function') {
+      const res = await window.medidaDesktop.createDesktopShortcut();
+      showToast(res && res.ok ? '💻 Atalho criado na Área de Trabalho!' : 'Não foi possível criar o atalho.');
+      return;
+    }
     if (state.deferredInstallPrompt) {
       state.deferredInstallPrompt.prompt();
       const { outcome } = await state.deferredInstallPrompt.userChoice;
       if (outcome === 'accepted') {
         state.deferredInstallPrompt = null;
       }
-    } else {
+    } else if (dom.installModal) {
       dom.installModal.classList.remove('hidden');
     }
   }
@@ -621,12 +638,14 @@
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    dom.installAppBtn.addEventListener('click', handleInstallClick);
-    dom.closeInstallModal.addEventListener('click', () => dom.installModal.classList.add('hidden'));
-    dom.closeInstallModalBtn.addEventListener('click', () => dom.installModal.classList.add('hidden'));
-    dom.installModal.addEventListener('click', (e) => {
-      if (e.target === dom.installModal) dom.installModal.classList.add('hidden');
-    });
+    if (dom.installAppBtn) dom.installAppBtn.addEventListener('click', handleInstallClick);
+    if (dom.closeInstallModal) dom.closeInstallModal.addEventListener('click', () => dom.installModal.classList.add('hidden'));
+    if (dom.closeInstallModalBtn) dom.closeInstallModalBtn.addEventListener('click', () => dom.installModal.classList.add('hidden'));
+    if (dom.installModal) {
+      dom.installModal.addEventListener('click', (e) => {
+        if (e.target === dom.installModal) dom.installModal.classList.add('hidden');
+      });
+    }
 
     dom.categorySearch.addEventListener('input', (e) => {
       renderCategories(e.target.value);

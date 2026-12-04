@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e2330" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MedidaMestre Mobile — Conversor &amp; Tutor</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+  <div class="mobile-app">
+    <!-- Top App Header -->
+    <header class="m-header">
+      <div class="m-brand">
+        <span class="m-logo" aria-hidden="true">📐</span>
+        <div>
+          <h1>MedidaMestre</h1>
+          <span class="m-version">v2.0.0 Mobile</span>
+        </div>
+      </div>
+      <div class="m-header-actions">
+        <button id="installAppBtn" class="m-circle-btn" title="Instalar no celular" aria-label="Instalar App">📲</button>
+        <button id="themeToggleBtn" class="m-circle-btn" title="Alternar tema" aria-label="Alternar tema">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="m-main">
+      <!-- ==================== TAB 1: CONVERTER ==================== -->
+      <section id="tab-converter" class="tab-panel active" role="tabpanel">
+        <!-- Search & Horizontal Category Chips -->
+        <div class="m-search-wrap">
+          <span class="m-search-icon">🔍</span>
+          <input type="search" id="categorySearch" placeholder="Buscar unidade ou categoria..." autocomplete="off" />
+        </div>
+        <div id="categoryGrid" class="m-category-strip" role="listbox" aria-label="Categorias"></div>
+
+        <!-- Hero Warm Champagne-Gold Result Card (Inspired by Image 2) -->
+        <div class="m-hero-gold" aria-live="polite">
+          <div class="m-hero-top">
+            <span class="m-hero-cat" id="activeCategoryPill">📏 Comprimento</span>
+            <div class="m-hero-right">
+              <span class="m-hero-op" id="operationBadge">× 1.000</span>
+              <button id="favoritePairBtn" class="m-hero-star star-btn" aria-label="Favoritar">☆</button>
+            </div>
+          </div>
+
+          <div class="m-hero-result">
+            <span id="resultValue" class="m-hero-number">1.000</span>
+            <span id="resultSymbol" class="m-hero-unit">m</span>
+          </div>
+          <div class="m-hero-eq" id="resultEquation">1 km = 1.000 m</div>
+
+          <div class="m-hero-actions">
+            <button type="button" id="copyResultBtn" class="m-dark-pill-btn">📋 Copiar</button>
+            <button type="button" id="saveHistoryBtn" class="m-dark-pill-btn">💾 Salvar</button>
+          </div>
+        </div>
+
+        <!-- Input & Unit Controls Card -->
+        <div class="m-card">
+          <p class="m-cat-desc" id="activeCategoryDesc"></p>
+
+          <div class="m-field">
+            <label for="inputValue">Valor para converter</label>
+            <div class="m-value-row">
+              <input type="text" id="inputValue" inputmode="decimal" value="1" placeholder="0" autocomplete="off" />
+              <div class="m-quick-chips">
+                <button type="button" class="m-chip" data-quick-val="1">1</button>
+                <button type="button" class="m-chip" data-quick-val="10">10</button>
+                <button type="button" class="m-chip" data-quick-val="100">100</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-units-stack">
+            <div class="m-field">
+              <label for="fromUnit">De (Origem)</label>
+              <select id="fromUnit"></select>
+            </div>
+
+            <button type="button" id="swapUnitsBtn" class="m-swap-pill" aria-label="Inverter unidades">
+              ⇅ Inverter unidades
+            </button>
+
+            <div class="m-field">
+              <label for="toUnit">Para (Destino)</label>
+              <select id="toUnit"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Didactic Step-by-Step Card -->
+        <div class="m-card m-didactic">
+          <span class="m-kicker">📘 MODO PROFESSOR</span>
+          <h2>Como fazer o cálculo</h2>
+
+          <div class="m-formula-box">
+            <span class="m-formula-lbl">Fórmula</span>
+            <div class="m-formula-val" id="formulaDisplay">m = km × 1.000</div>
+          </div>
+
+          <ol id="stepsList" class="m-steps-list"></ol>
+
+          <div class="m-callout m-callout-slate">
+            <strong>💡 Entendendo o porquê</strong>
+            <p id="whyItWorksText"></p>
+          </div>
+
+          <div class="m-callout m-callout-gold" id="mentalTipBox">
+            <strong>🧠 Dica de cálculo mental</strong>
+            <p id="mentalTipText"></p>
+          </div>
+        </div>
+
+        <!-- Equivalents Card -->
+        <div class="m-card">
+          <div class="m-card-head">
+            <h3>📊 Outras equivalências</h3>
+            <span class="m-muted" id="equivSubtitle">para 1 km</span>
+          </div>
+          <div id="equivalentsGrid" class="m-equiv-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: QUIZ ==================== -->
+      <section id="tab-quiz" class="tab-panel" role="tabpanel">
+        <div class="m-card">
+          <div class="m-card-head">
+            <div>
+              <span class="m-kicker">TREINO RÁPIDO</span>
+              <h2>🎯 Praticar / Quiz</h2>
+            </div>
+            <button type="button" id="resetQuizStatsBtn" class="m-text-btn">Zerar</button>
+          </div>
+
+          <div class="m-stats-grid">
+            <div class="m-stat">
+              <span class="m-stat-v" id="statCorrect">0</span>
+              <span class="m-stat-l">Acertos</span>
+            </div>
+            <div class="m-stat">
+              <span class="m-stat-v" id="statTotal">0</span>
+              <span class="m-stat-l">Total</span>
+            </div>
+            <div class="m-stat">
+              <span class="m-stat-v" id="statStreak">0</span>
+              <span class="m-stat-l">Seq. 🔥</span>
+            </div>
+            <div class="m-stat">
+              <span class="m-stat-v" id="statAccuracy">0%</span>
+              <span class="m-stat-l">Precisão</span>
+            </div>
+          </div>
+
+          <div class="m-quiz-filters">
+            <select id="quizCategoryFilter" aria-label="Categoria do quiz"></select>
+            <select id="quizDifficultyFilter" aria-label="Dificuldade do quiz">
+              <option value="easy">🟢 Fácil</option>
+              <option value="medium">🟡 Médio</option>
+              <option value="hard">🔴 Difícil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="m-card">
+          <div class="m-card-head">
+            <span class="m-pill-gold" id="quizQuestionCat">📏 Comprimento</span>
+            <span class="m-muted" id="quizQuestionDiff">🟢 Fácil</span>
+          </div>
+
+          <div class="m-quiz-prompt" id="quizPrompt"></div>
+
+          <form id="quizForm" autocomplete="off">
+            <div class="m-quiz-input-row">
+              <input type="text" id="quizAnswerInput" inputmode="decimal" placeholder="Sua resposta..." required />
+              <span class="m-quiz-unit" id="quizUnitSuffix">m</span>
+            </div>
+            <div class="m-quiz-btns">
+              <button type="submit" id="quizSubmitBtn" class="m-gold-btn">Verificar</button>
+              <button type="button" id="quizHintBtn" class="m-slate-btn">💡 Dica</button>
+              <button type="button" id="quizNextBtn" class="m-slate-btn">Próxima →</button>
+            </div>
+          </form>
+
+          <div id="quizHintBox" class="m-callout m-callout-slate hidden">
+            <strong>💡 Fórmula</strong>
+            <p id="quizHintText"></p>
+          </div>
+
+          <div id="quizFeedbackBox" class="m-quiz-feedback hidden">
+            <div id="quizFeedbackBanner" class="feedback-banner"></div>
+            <div class="m-formula-box">
+              <div class="m-formula-val" id="quizSolutionFormula"></div>
+            </div>
+            <ol id="quizSolutionSteps" class="m-steps-list"></ol>
+            <div class="m-callout m-callout-gold">
+              <strong>🧠 Dica</strong>
+              <p id="quizSolutionTip"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SAVED ==================== -->
+      <section id="tab-saved" class="tab-panel" role="tabpanel">
+        <div class="m-card">
+          <div class="m-card-head">
+            <h2>⭐ Favoritos</h2>
+            <button type="button" id="clearFavoritesBtn" class="m-text-btn">Limpar</button>
+          </div>
+          <div id="favoritesList" class="m-saved-list"></div>
+        </div>
+
+        <div class="m-card">
+          <div class="m-card-head">
+            <h2>🕒 Histórico</h2>
+            <button type="button" id="clearHistoryBtn" class="m-text-btn">Limpar</button>
+          </div>
+          <div class="m-search-wrap compact">
+            <span class="m-search-icon">🔍</span>
+            <input type="search" id="historySearch" placeholder="Filtrar histórico..." autocomplete="off" />
+          </div>
+          <div id="historyList" class="m-saved-list"></div>
+        </div>
+      </section>
+
+      <div class="m-footer-status">
+        <span id="offlineStatusPill">⚡ 100% Local &amp; Offline</span>
+      </div>
+    </main>
+
+    <!-- Floating Bottom Pill Navigation Bar (Inspired by Image 2) -->
+    <nav class="m-bottom-nav" role="tablist" aria-label="Menu inferior">
+      <button class="m-nav-btn nav-tab active" data-tab="converter" role="tab" aria-selected="true">
+        <span class="m-nav-ico">🔄</span>
+        <span>Conversor</span>
+      </button>
+      <button class="m-nav-btn nav-tab" data-tab="quiz" role="tab" aria-selected="false">
+        <span class="m-nav-ico">🎯</span>
+        <span>Praticar</span>
+      </button>
+      <button class="m-nav-btn nav-tab" data-tab="saved" role="tab" aria-selected="false">
+        <span class="m-nav-ico">⭐</span>
+        <span>Salvos</span>
+        <span class="m-nav-badge" id="savedCountBadge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Install Modal -->
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="m-card-head">
+        <h3>📱 Instalar no Celular</h3>
+        <button type="button" id="closeInstallModal" class="m-circle-btn">✕</button>
+      </div>
+      <p class="m-muted-body">Você pode instalar o <strong>MedidaMestre Mobile</strong> como aplicativo nativo no Android (APK via GitHub Actions/Capacitor) ou adicionar à tela inicial pelo menu do Chrome (<strong>Adicionar à tela inicial</strong>).</p>
+      <button type="button" id="closeInstallModalBtn" class="m-gold-btn full">Entendi</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/units-data.js"></script>
+  <script src="js/math-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

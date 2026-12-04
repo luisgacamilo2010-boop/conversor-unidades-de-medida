@@ -1,0 +1,12 @@
+{
+  "appId": "com.medidamestre.mobile",
+  "appName": "MedidaMestre",
+  "webDir": "../mobile-android",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#151822",
+    "allowMixedContent": false
+  }
+}

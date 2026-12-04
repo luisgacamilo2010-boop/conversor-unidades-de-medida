@@ -1,0 +1,9 @@
+node_modules/
+mobile-apk/node_modules/
+mobile-apk/android/
+MedidaMestre-win32-x64/
+dist-apk/
+dist-pc/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,21 +1,27 @@
-# 📐 MedidaMestre — Conversor & Tutor de Medidas
+# 📐 MedidaMestre v2.0.0 — Conversor Universal & Tutor de Medidas
 
-Aplicativo **100% local, offline e gratuito** para converter unidades de medida, visualizar os cálculos detalhados e aprender a fazer as operações passo a passo.
+Aplicativo **100% local, offline e gratuito**, construído sobre a **mesma base de arquitetura do Fluxa Systems** (Electron Desktop + PWA + Mobile Android/Capacitor APK + GitHub Actions), com visual **Obsidian & Champagne Gold** (PC) e **Midnight Navy & Champagne Sand** (Mobile).
 
 ## ✨ Recursos
-- **16 categorias de grandezas** (mais de 120 unidades): Comprimento, Massa/Peso, Temperatura, Tempo, Área, Volume/Capacidade, Velocidade, Dados Digitais (decimal e binário), Pressão, Energia, Potência, Ângulo, Frequência, Força, Consumo de Combustível e Densidade.
-- **Modo Professor (Passo a Passo)**: mostra a fórmula, cada etapa do cálculo substituindo os números, explicação do porquê funciona assim (escada métrica, fator `3,6`, escalas térmicas, relação inversa em `L/100km`, etc.) e dicas de cálculo mental.
-- **Modo Prática / Quiz**: perguntas por categoria e dificuldade (`Fácil`, `Médio`, `Difícil`), estatísticas salvas localmente e correção completa passo a passo.
-- **Histórico & Favoritos**: tudo salvo localmente no seu dispositivo (`localStorage`), sem enviar dados para a internet.
-- **Tema Claro e Escuro** e interface responsiva.
-- **Funciona no navegador e como App instalado no PC (PWA)**: ambos têm exatamente o mesmo funcionamento, podendo ser usados em janelas separadas.
+- **16 categorias e 120+ unidades** (Comprimento, Massa/Peso, Temperatura, Tempo, Área, Volume, Velocidade, Dados Digitais decimal e binário, Pressão, Energia, Potência, Ângulo, Frequência, Força, Consumo de Combustível e Densidade).
+- **Modo Professor (Passo a Passo)**: fórmula, substituição numérica etapa por etapa, explicação do porquê funciona assim e dica de cálculo mental.
+- **Modo Prática / Quiz**: 3 níveis de dificuldade com correção explicada passo a passo e estatísticas locais.
+- **Histórico & Favoritos locais** (`localStorage`) + alternância entre tema **Escuro (Obsidian Gold)** e **Claro (Warm Sand)**.
 
-## 🚀 Como usar
-### Opção 1 — Abrir no navegador e/ou instalar como App no PC (Recomendado)
-1. Dê um duplo clique em **`iniciar-app.bat`**.
-2. O aplicativo abrirá automaticamente em `http://localhost:8080`.
-3. Para instalar como aplicativo independente no Windows, clique no botão **💻 Instalar App** no topo (ou no ícone de instalação na barra de endereço do Chrome/Edge).
-4. Depois de instalado, o app funciona **100% offline** mesmo quando o servidor local não estiver aberto (graças ao Service Worker em cache local)!
+## 📦 Versões e Plataformas Separadas no GitHub
+- **Branch `main`**: Projeto completo unificado (PC + Mobile + Capacitor + Workflows).
+- **Branch `v2.0.0-PC-Desktop`**: Versão dedicada **somente PC** (Desktop Electron + PWA + `iniciar-app.bat`).
+- **Branch `v2.0.0-Mobile-Android`**: Versão dedicada **somente Mobile Android** (`mobile-android/` + `mobile-apk/` com Capacitor).
+- **Tags de versão**: `v1.0.0` (versão inicial) e `v2.0.0` (Obsidian Gold PC + Mobile) disponíveis separadamente para download.
+- **GitHub Actions (Downloads prontos)**: na aba **Actions**, cada versão gera automaticamente:
+  - `MedidaMestre-v2.0.0-PC-Windows` (`.zip` portátil com executável Windows Electron)
+  - `MedidaMestre-v2.0.0-Android-APK` (`.apk` nativo instalável no Android)
 
-### Opção 2 — Abrir direto o arquivo
-- Você também pode abrir o arquivo **`index.html`** diretamente no navegador com duplo clique (nessa opção o conversor, quiz, histórico e favoritos funcionam normalmente, apenas a instalação PWA requer `iniciar-app.bat`).
+## 🚀 Como usar localmente
+### No PC (Windows)
+1. **Sem instalar nada (Navegador / PWA):** dê duplo clique em `iniciar-app.bat` (abre em `http://localhost:8080` e permite instalar como app no Windows).
+2. **Como App Desktop Electron:** execute `npm install` e depois `npm start` (ou `npm run dist:fechado` para gerar o `.exe`).
+
+### No Celular (Android)
+- Abra `mobile-android/index.html` via PWA/GitHub Pages ou baixe o **APK** compilado na aba **Actions** do GitHub.
+- Para sincronizar alterações entre PC e Mobile: `npm run sync:platforms`.

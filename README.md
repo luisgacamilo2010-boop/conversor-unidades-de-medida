@@ -1,6 +1,8 @@
-# MedidaMestre v2.1.0 — Conversor Universal & Tutor de Medidas
+# MedidaMestre v2.2.0 — Conversor Universal & Tutor de Medidas
 
-Aplicativo **100% local, offline e gratuito**, construído sobre a mesma base arquitetural do **Fluxa Systems** (Desktop + Mobile Android separados, ícones SVG minimalistas sem emojis, temas Obsidian / Café / Claro).
+> **Desenvolvido por Luis Guilherme Alexandre Camilo** — Todos os direitos reservados (veja `LICENSE`).
+
+Aplicativo **100% local, offline e gratuito**, construído sobre a mesma base arquitetural do **Fluxa Systems** (Desktop + Mobile Android separados, ícones SVG minimalistas sem emojis, temas Obsidian / Café / Claro e **Modo Blindado** com verificação SHA-256, bloqueio de inspeção e empacotamento fechado ASAR + ofuscação de produção).
 
 ## Como abrir em qualquer PC (sem instalar nada)
 

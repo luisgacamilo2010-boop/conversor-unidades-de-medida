@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const versionMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
@@ -54,5 +55,8 @@ fs.mkdirSync(mobileIconsDir, { recursive: true });
 for (const file of fs.readdirSync(iconsDir)) {
   fs.copyFileSync(path.join(iconsDir, file), path.join(mobileIconsDir, file));
 }
+
+// 4. Regenera manifesto SHA-256 de proteção anti-adulteração (integrity.json)
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'generate-integrity.js')], { stdio: 'inherit' });
 
 console.log(`SYNC_PLATFORMS_OK: MedidaMestre v${VERSION} unificada entre PC Desktop (Electron/PWA) e Mobile Android.`);

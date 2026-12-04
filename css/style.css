@@ -98,8 +98,15 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.45;
+  user-select: none;
+  -webkit-user-select: none;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+input, select, textarea {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .hidden { display: none !important; }

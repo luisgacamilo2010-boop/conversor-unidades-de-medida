@@ -818,6 +818,12 @@ input:focus, select:focus {
   padding: 12px 0 4px;
 }
 
+.m-author-credit {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--sand);
+}
+
 /* ==================== FLOATING BOTTOM PILL NAV ==================== */
 .m-bottom-nav {
   position: fixed;

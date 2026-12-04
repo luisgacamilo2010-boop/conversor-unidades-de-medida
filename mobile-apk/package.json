@@ -1,8 +1,9 @@
 {
   "name": "medidamestre-android-apk",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Empacotador nativo Android (.apk) do MedidaMestre usando Capacitor Open-Source (MIT, 100% Gratuito)",
-  "author": "Luis Guilherme A. Camilo",
+  "author": "Luis Guilherme Alexandre Camilo",
+  "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "android:init": "npx cap add android",

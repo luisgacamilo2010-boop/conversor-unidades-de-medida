@@ -746,7 +746,20 @@
       }
     });
 
+    document.addEventListener('contextmenu', (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
+      const key = String(e.key || '').toUpperCase();
+      const ctrl = Boolean(e.ctrlKey || e.metaKey);
+      if (key === 'F12' || (ctrl && e.shiftKey && ['I', 'J', 'C'].includes(key)) || (ctrl && ['U', 'S'].includes(key))) {
+        e.preventDefault();
+        return;
+      }
       if (e.ctrlKey && e.key.toLowerCase() === 'i') {
         e.preventDefault();
         dom.swapUnitsBtn.click();

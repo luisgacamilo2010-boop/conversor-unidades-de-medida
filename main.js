@@ -1,29 +1,69 @@
 /**
  * @file main.js
- * @description Processo principal do MedidaMestre Desktop (Electron),
- * construído sobre a mesma base do projeto Fluxa Systems:
- *  - Janela nativa frameless com titleBarOverlay sincronizado ao tema Obsidian Gold / Light;
- *  - Isolamento de contexto (contextIsolation: true, nodeIntegration: false);
- *  - Criação de atalho nativo na Área de Trabalho do Windows;
- *  - Verificação de novas versões no GitHub Releases.
+ * @description Processo principal do MedidaMestre Desktop (Electron) — Modo Blindado.
+ * Desenvolvido por: Luis Guilherme Alexandre Camilo
+ *  - Proteção anti-adulteração SHA-256 via `integrity.json`;
+ *  - Bloqueio de DevTools, inspeção de código e salvamento de página em produção;
+ *  - Janela nativa frameless com `titleBarOverlay` sincronizado aos temas Obsidian / Café / Claro.
  */
 
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { spawn } = require('child_process');
 
+const IS_DEV_MODE = process.argv.includes('--dev');
 let mainWindow = null;
+
+function verifyAppFilesIntegrity() {
+  if (IS_DEV_MODE) return { ok: true };
+  const manifestPath = path.join(__dirname, 'integrity.json');
+  if (!fs.existsSync(manifestPath)) return { ok: true };
+  try {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const files = manifest && manifest.files && typeof manifest.files === 'object' ? manifest.files : {};
+    const tampered = [];
+    for (const [rel, expectedHash] of Object.entries(files)) {
+      const abs = path.join(__dirname, rel);
+      if (!fs.existsSync(abs)) {
+        tampered.push(`${rel} (ausente)`);
+        continue;
+      }
+      const raw = fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n');
+      const actualHash = crypto.createHash('sha256').update(raw, 'utf8').digest('hex');
+      if (actualHash !== expectedHash) {
+        tampered.push(`${rel} (modificado)`);
+      }
+    }
+    if (tampered.length) {
+      return { ok: false, tampered };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, tampered: [`integrity.json (${err.message})`] };
+  }
+}
 
 function readPackageMeta() {
   try {
     return JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
   } catch {
-    return { version: '2.0.0', medidaUpdate: { githubRepo: 'luisgacamilo2010-boop/conversor-unidades-de-medida' } };
+    return { version: '2.2.0', medidaUpdate: { githubRepo: 'luisgacamilo2010-boop/conversor-unidades-de-medida' } };
   }
 }
 
 function createWindow() {
+  const integrity = verifyAppFilesIntegrity();
+  if (!integrity.ok) {
+    dialog.showErrorBox(
+      'Proteção Anti-Adulteração — MedidaMestre',
+      `Alteração externa não autorizada detectada nos arquivos do MedidaMestre.\n\nArquivos afetados:\n• ${(integrity.tampered || []).join('\n• ')}\n\nReinstale a versão oficial de Luis Guilherme Alexandre Camilo.`
+    );
+    app.quit();
+    return;
+  }
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -31,21 +71,37 @@ function createWindow() {
     minHeight: 580,
     title: 'MedidaMestre — Conversor & Tutor de Medidas',
     icon: path.join(__dirname, 'icons', 'icon-192.png'),
-    backgroundColor: '#0f1116',
+    backgroundColor: '#0b0c10',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: '#14171f',
-      symbolColor: '#f0cba4',
-      height: 40
+      color: '#12141a',
+      symbolColor: '#e4be93',
+      height: 36
     },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
-      webSecurity: true
+      webSecurity: true,
+      devTools: IS_DEV_MODE
     }
   });
+
+  if (!IS_DEV_MODE) {
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      const key = String(input.key || '').toUpperCase();
+      const ctrl = Boolean(input.control || input.meta);
+      const blocked =
+        key === 'F12' ||
+        (ctrl && input.shift && ['I', 'J', 'C'].includes(key)) ||
+        (ctrl && ['U', 'S'].includes(key));
+      if (blocked) event.preventDefault();
+    });
+    mainWindow.webContents.on('devtools-opened', () => {
+      mainWindow.webContents.closeDevTools();
+    });
+  }
 
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', (event, url) => {
@@ -76,7 +132,8 @@ ipcMain.handle('medida:set-titlebar-theme', async (_event, theme) => {
 ipcMain.handle('medida:get-app-version', async () => {
   const pkg = readPackageMeta();
   return {
-    version: pkg.version || '2.0.0',
+    version: pkg.version || '2.2.0',
+    author: 'Luis Guilherme Alexandre Camilo',
     repo: (pkg.medidaUpdate && pkg.medidaUpdate.githubRepo) || ''
   };
 });
@@ -98,7 +155,7 @@ ipcMain.handle('medida:create-desktop-shortcut', async () => {
     const desktopDir = app.getPath('desktop');
     const shortcutPath = path.join(desktopDir, 'MedidaMestre.lnk');
     const iconPath = path.join(__dirname, 'icons', 'icon.ico');
-    const targetPath = app.isPackaged ? process.execPath : path.join(__dirname, 'iniciar-app.bat');
+    const targetPath = app.isPackaged ? process.execPath : path.join(__dirname, 'Abrir MedidaMestre.vbs');
     const workDir = path.dirname(targetPath);
 
     const psScript = [
@@ -107,7 +164,7 @@ ipcMain.handle('medida:create-desktop-shortcut', async () => {
       `$sc.TargetPath = '${targetPath.replace(/'/g, "''")}'`,
       `$sc.WorkingDirectory = '${workDir.replace(/'/g, "''")}'`,
       `$sc.IconLocation = '${iconPath.replace(/'/g, "''")},0'`,
-      `$sc.Description = 'MedidaMestre — Conversor Universal e Tutor de Medidas'`,
+      `$sc.Description = 'MedidaMestre — Desenvolvido por Luis Guilherme Alexandre Camilo'`,
       '$sc.Save()'
     ].join('; ');
 

@@ -24,9 +24,11 @@ jobs:
         run: |
           $v = (Get-Content version.json | ConvertFrom-Json).version
           echo "version=$v" >> $env:GITHUB_OUTPUT
-      - name: Instalar Electron e empacotar Windows x64
+      - name: Instalar Electron, ofuscar código-fonte e empacotar Windows x64 fechado (ASAR)
         run: |
           npm install
+          npx --yes javascript-obfuscator js --output js --compact true --control-flow-flattening false --string-array true --string-array-encoding base64 --rename-globals false
+          node scripts/generate-integrity.js
           npm run dist:fechado
       - name: Gerar ZIP portátil para qualquer PC
         shell: pwsh
@@ -53,7 +55,10 @@ jobs:
       - name: Ler versão
         id: meta
         run: echo "version=$(node -p "require('./version.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Gerar projeto Capacitor e compilar APK
+      - name: Ofuscar código Mobile e gerar projeto Capacitor
+        run: |
+          npx --yes javascript-obfuscator mobile-android/js --output mobile-android/js --compact true --control-flow-flattening false --string-array true --string-array-encoding base64 --rename-globals false
+      - name: Instalar Capacitor e sincronizar Android
         working-directory: mobile-apk
         run: |
           npm install

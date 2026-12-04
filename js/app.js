@@ -620,11 +620,22 @@
     dom.quizFeedbackBox.classList.remove('hidden');
   }
 
-  // ==================== PWA & DESKTOP ====================
+  // ==================== PWA, DESKTOP & ANDROID APK ====================
   function initPWA() {
     if (window.medidaDesktop && window.medidaDesktop.isElectron) {
       document.body.classList.add('is-electron');
       if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = 'Aplicativo Desktop Local';
+      return;
+    }
+
+    const isCapacitorNative = Boolean(
+      window.Capacitor &&
+      (typeof window.Capacitor.isNativePlatform === 'function' ? window.Capacitor.isNativePlatform() : true)
+    );
+    if (isCapacitorNative) {
+      document.body.classList.add('is-android-apk');
+      if (dom.installAppBtn) dom.installAppBtn.classList.add('hidden');
+      if (dom.offlineStatusPill) dom.offlineStatusPill.textContent = 'Aplicativo Android Nativo (Offline)';
       return;
     }
 

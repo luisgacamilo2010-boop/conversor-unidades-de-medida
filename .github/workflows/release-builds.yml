@@ -64,14 +64,22 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-      - name: Aplicar ícones oficiais no APK
+      - name: Aplicar ícones oficiais e versão no APK Android
         run: |
-          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+          rm -rf mobile-apk/android/app/src/main/res/mipmap-anydpi-v26
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
             mkdir -p "mobile-apk/android/app/src/main/res/$dir"
             cp mobile-android/icons/icon-192.png "mobile-apk/android/app/src/main/res/$dir/ic_launcher.png"
             cp mobile-android/icons/icon-192.png "mobile-apk/android/app/src/main/res/$dir/ic_launcher_round.png"
             cp mobile-android/icons/icon-192.png "mobile-apk/android/app/src/main/res/$dir/ic_launcher_foreground.png"
           done
+          for dir in mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "mobile-apk/android/app/src/main/res/$dir"
+            cp mobile-android/icons/icon-512.png "mobile-apk/android/app/src/main/res/$dir/ic_launcher.png"
+            cp mobile-android/icons/icon-512.png "mobile-apk/android/app/src/main/res/$dir/ic_launcher_round.png"
+            cp mobile-android/icons/icon-512.png "mobile-apk/android/app/src/main/res/$dir/ic_launcher_foreground.png"
+          done
+          sed -i 's/versionName "[^"]*"/versionName "${{ steps.meta.outputs.version }}"/' mobile-apk/android/app/build.gradle
       - name: Compilar APK via Gradle
         working-directory: mobile-apk/android
         run: |

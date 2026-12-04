@@ -796,16 +796,77 @@
     });
   }
 
+  function startSplashBinaryRain(canvas) {
+    if (!canvas || !canvas.getContext) return () => {};
+    const ctx = canvas.getContext('2d');
+    let rafId = null;
+    let running = true;
+
+    const fontSize = 15;
+    let cols = 0;
+    let drops = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      cols = Math.max(12, Math.floor(canvas.width / fontSize));
+      drops = Array.from({ length: cols }, () => Math.random() * -24);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+    const fadeFill = theme === 'light' ? 'rgba(238, 240, 243, 0.14)' : 'rgba(11, 12, 16, 0.14)';
+    const digitColor = theme === 'light' ? '#9a6b38' : '#d4a97a';
+    const leadColor = theme === 'light' ? '#5c3d1e' : '#f4d9b8';
+
+    let lastFrame = 0;
+    function draw(ts) {
+      if (!running) return;
+      if (ts - lastFrame >= 42) {
+        lastFrame = ts;
+        ctx.fillStyle = fadeFill;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = `600 ${fontSize}px Consolas, monospace`;
+
+        for (let i = 0; i < cols; i++) {
+          const y = drops[i] * fontSize;
+          if (y > 0) {
+            const bit = Math.random() > 0.5 ? '1' : '0';
+            ctx.fillStyle = Math.random() > 0.82 ? leadColor : digitColor;
+            ctx.fillText(bit, i * fontSize, y);
+          }
+          if (y > canvas.height && Math.random() > 0.96) {
+            drops[i] = 0;
+          }
+          drops[i] += 0.85;
+        }
+      }
+      rafId = requestAnimationFrame(draw);
+    }
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }
+
   function runSplashScreen() {
     const splash = document.getElementById('appSplash');
     const bar = document.getElementById('splashProgressBar');
     const status = document.getElementById('splashStatusText');
+    const canvas = document.getElementById('splashBinaryCanvas');
     if (!splash) return;
 
+    const stopRain = startSplashBinaryRain(canvas);
+
     const steps = [
-      { delay: 120, pct: '42%', text: 'Carregando 16 categorias e 120+ unidades...' },
-      { delay: 420, pct: '78%', text: 'Preparando Modo Professor e Quiz...' },
-      { delay: 740, pct: '100%', text: 'Pronto.' }
+      { delay: 220, pct: '38%', text: 'Carregando 16 categorias e 120+ unidades...' },
+      { delay: 680, pct: '74%', text: 'Preparando Modo Professor e Quiz...' },
+      { delay: 1120, pct: '100%', text: 'Pronto.' }
     ];
 
     steps.forEach((s) => {
@@ -817,8 +878,11 @@
 
     setTimeout(() => {
       splash.classList.add('splash-hide');
-      setTimeout(() => splash.remove(), 380);
-    }, 980);
+      setTimeout(() => {
+        stopRain();
+        splash.remove();
+      }, 400);
+    }, 1480);
   }
 
   function init() {
